@@ -8,9 +8,9 @@
 // The source defaults to the sibling checkout ../nera-theme-umwege. The script
 // is not in the package's `files`, so no site receives it; rerunning it
 // reproduces theme/assets/images/. The credits are in CREDITS.md.
-import fs from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const LONG_EDGE = 2400

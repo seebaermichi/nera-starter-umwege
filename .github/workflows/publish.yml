@@ -42,8 +42,8 @@ jobs:
             - name: Install dependencies
               run: npm ci
 
-            # plugin-images' variants of the ten photographs: minutes cold,
-            # seconds warm (the key of test.yml).
+            # plugin-images' variants of the photographs: minutes
+            # cold, about a second warm (the key of test.yml).
             - name: Cache the image variants
               uses: actions/cache@v6
               with:

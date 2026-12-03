@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import fs from 'fs'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
+import { satisfiesFloor } from '@nera-static/plugin-utils/guard'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf-8')
@@ -32,9 +33,12 @@ const DEPENDENCIES = [
     '@nera-static/theme-umwege',
 ]
 
-const version = (range) => range.slice(1).split('.').map(Number)
-const atLeast = ([a, b, c], [x, y, z]) => a === x && (b > y || (b === y && c >= z))
-const floor = (name) => version(pkg.dependencies[`@nera-static/${name}`])
+// Whether a caret range's floor reaches `floor` within the same major.
+const atLeast = (range, floor) => {
+    const version = range.slice(1)
+    return version.split('.')[0] === floor.split('.')[0] && satisfiesFloor(version, floor)
+}
+const dep = (name) => pkg.dependencies[`@nera-static/${name}`]
 
 describe('package.json starter contract', () => {
     it('names the starter with a label and a description', () => {
@@ -63,17 +67,17 @@ describe('package.json starter contract', () => {
     })
 
     it('uses theme-umwege 1.1 (search) and every plugin at least at the theme\'s peer floor', () => {
-        expect(atLeast(floor('theme-umwege'), [1, 1, 0])).toBe(true)
+        expect(atLeast(dep('theme-umwege'), '1.1.0')).toBe(true)
         const theme = readJson('node_modules/@nera-static/theme-umwege/package.json')
         for (const [name, peer] of Object.entries(theme.peerDependencies)) {
             expect(pkg.dependencies[name], name).toBeDefined()
-            expect(atLeast(version(pkg.dependencies[name]), version(peer)), `${name} ${peer}`).toBe(true)
+            expect(atLeast(pkg.dependencies[name], peer.slice(1)), `${name} ${peer}`).toBe(true)
         }
     })
 
     it('uses plugin-search 2.4.0 (its search.js) and plugin-page-pagination 2.4.0 (its labelled <nav>)', () => {
-        expect(atLeast(floor('plugin-search'), [2, 4, 0])).toBe(true)
-        expect(atLeast(floor('plugin-page-pagination'), [2, 4, 0])).toBe(true)
+        expect(atLeast(dep('plugin-search'), '2.4.0')).toBe(true)
+        expect(atLeast(dep('plugin-page-pagination'), '2.4.0')).toBe(true)
     })
 
     it('has no lifecycle scripts besides prepare', () => {
@@ -83,7 +87,7 @@ describe('package.json starter contract', () => {
             'publish', 'postpublish',
         ]
         expect(Object.keys(pkg.scripts).filter((s) => lifecycle.includes(s))).toEqual([])
-        expect(Object.keys(pkg.scripts).sort()).toEqual(['lint', 'prepare', 'test'])
+        expect(Object.keys(pkg.scripts).sort()).toEqual(['lint', 'prepare', 'test', 'test:watch'])
         expect(pkg.scripts.prepare).toBe('husky')
     })
 

@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
-import { execFileSync } from 'child_process'
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
-import { fileURLToPath } from 'url'
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -293,7 +293,11 @@ describe('nera new --starter <this repo>', () => {
             '/posts/dolomites-without-a-car.html', '/posts/norwegian-coast-by-ferry.html',
             '/posts/erg-chebbi-before-the-sun.html',
         ])
-        expect(home).toMatch(/<section class="home-pass" aria-label="Latest post">[\s\S]*?<h2><a href="\/posts\/dolomites-without-a-car\.html">Nine days in the Dolomites without a car<\/a><\/h2>/)
+        expect(home).toMatch(new RegExp(
+            /<section class="home-pass" aria-label="Latest post">[\s\S]*?<h2>/.source
+            + /<a href="\/posts\/dolomites-without-a-car\.html">/.source
+            + /Nine days in the Dolomites without a car<\/a><\/h2>/.source,
+        ))
         expect([...home.matchAll(/<dd>([^<]*)<\/dd>/g)].map(([, value]) => value).slice(0, 4))
             .toEqual(['9 days', 'Night train', '132 km', '€780'])
         expect(home.match(/<article class="post-card[ "]/g)).toHaveLength(5)
@@ -301,7 +305,10 @@ describe('nera new --starter <this repo>', () => {
         expect(home).toContain('<h2>Tags</h2>')
         expect(home.match(/class="tag-cloud__item"/g)).toHaveLength(TAGS.length)
         expect(home).toMatch(/<section class="home-highlight">\s*<div>\s*<h2>Road notes<\/h2>/)
-        expect(home).toMatch(/<section class="home-about"><span class="home-about__mark" aria-hidden="true">LS<\/span>\s*<div>\s*<p>About the author<\/p>\s*<h2>Lena Sommer<\/h2>/)
+        expect(home).toMatch(new RegExp(
+            /<section class="home-about"><span class="home-about__mark" aria-hidden="true">LS<\/span>/.source
+            + /\s*<div>\s*<p>About the author<\/p>\s*<h2>Lena Sommer<\/h2>/.source,
+        ))
         expect(home).toContain('<ul class="nav nav--list">')
         for (const href of ['/archive.html', '/tags/road-notes.html', '/about.html', '/search.html', '/feed.xml']) {
             expect(home, href).toContain(`class="nav__link" href="${href}"`)

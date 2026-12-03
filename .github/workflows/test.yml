@@ -33,9 +33,8 @@ jobs:
             - name: Run linter
               run: npm run lint
 
-            # plugin-images' variants of the ten photographs, which
-            # test/scaffold.test.js copies into each temp site and back: minutes
-            # cold, seconds warm.
+            # plugin-images' variants of the photographs: a minute
+            # and a half cold, about a second warm.
             - name: Cache the image variants
               uses: actions/cache@v6
               with:
