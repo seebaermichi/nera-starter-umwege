@@ -7,8 +7,8 @@
 
 A ready-to-edit travel blog for the
 [Nera](https://github.com/seebaermichi/nera) static site generator, on
-[`@nera-static/theme-umwege`](https://www.npmjs.com/package/@nera-static/theme-umwege):
-the sample blog "Umwege" of the theme, in English. Fifteen sample posts with
+[`@nera-static/theme-umwege`](https://www.npmjs.com/package/@nera-static/theme-umwege)
+2.x: the sample blog "Umwege" of the theme, in English. Fifteen sample posts with
 trip facts and places, the series "Alps without a car" and "Start here"
 (which `write-a-post.md` opens), ten photographs, tags shown as passport
 stamps with a page per tag, an archive by year, prev/next between posts,
@@ -70,11 +70,11 @@ every later build takes seconds.
   and `series_part`); Nera ignores it
 - `theme/views/partials/`: the theme's seams, filled with the plugins' output
   (`head-extra` carries the canonical links and the structured data,
-  `scripts-extra` loads `/js/search.js` on the search page only)
+  `scripts-extra` loads `/_nera/search.js`, where plugin-search puts its
+  script on every build, on the search page only)
 - `theme/views/pages/search.pug` and `theme/views/vendor/`: the search page
   and the plugins' published templates
-- `theme/assets/js/search.js` (plugin-search's script) and the ten
-  photographs in `theme/assets/images/`
+- the ten photographs in `theme/assets/images/`
 - plugins: tags, page-pagination, feed, sitemap, search, structured-data,
   canonical-links, link-attributes, navigation, images, social-media-links
 
@@ -141,6 +141,21 @@ The menu entries in `config/navigation.yaml` are plain text: `Reisen`,
 ```yaml
 aria_label: Anderswo
 ```
+
+## Development
+
+```bash
+npx vitest run   # scaffolds sites from this repo and builds them with the real CLI
+npm run lint     # nera-stan: code, Pug and structure
+```
+
+The first test run encodes the photographs (about a minute and a half) and
+keeps the result in `test/.nera-cache/` for the next runs. The published
+templates in `theme/views/vendor/` are the installed plugins' own, unedited;
+a test fails when a plugin update changes one, until it is published again
+(`npx nera-<name> --force`).
+`node scripts/downscale-photos.js` rewrites the photographs from the theme's
+test site in a sibling checkout of `nera-theme-umwege`.
 
 ## Requirements
 

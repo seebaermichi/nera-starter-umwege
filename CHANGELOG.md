@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-03
+
+A new site gets `@nera-static/theme-umwege` 2 and the current majors of the plugins. It looks and reads the same as one from 1.0.1. A site made from an earlier version is not affected: a starter has no update path (to move such a site to the new majors, follow the Migration sections of theme-umwege 2.0.0 and of the plugins named below).
+
+### Changed
+
+-   `@nera-static/theme-umwege` ^2.0.0 (was ^1.1.0), `@nera-static/plugin-search` ^3.0.0 (was ^2.4.0), `@nera-static/plugin-social-media-links` ^3.0.0 (was ^2.3.1), `@nera-static/plugin-link-attributes` ^3.0.0 (was ^2.1.1) and `@nera-static/plugin-structured-data` ^2.0.0 (was ^1.1.2). The other plugins are raised to their current releases: `plugin-canonical-links` ^2.3.0, `plugin-feed` ^1.1.0, `plugin-images` ^1.1.0, `plugin-navigation` ^3.2.0, `plugin-page-pagination` ^2.5.0, `plugin-sitemap` ^1.2.0, `plugin-tags` ^3.5.0.
+-   The search script comes from plugin-search, which copies it to `public/_nera/search.js` on every build: `theme/views/partials/scripts-extra.pug` loads `/_nera/search.js` (was `/js/search.js`), so a site always runs the script of the plugin version it has installed. `config/search.yaml` keeps `include_script: false`, its comment names the new path.
+-   The published templates in `theme/views/vendor/` are those of the plugin versions above (plugin-feed, plugin-navigation, plugin-page-pagination, plugin-search, plugin-social-media-links and plugin-structured-data changed, in formatting and comments; the rendered pages are the same).
+-   Internal: `npm run lint` runs `nera-stan`, the tests use `@nera-static/test-utils`, and `npm test` runs the suite once (`npm run test:watch` watches). The image cache of the tests is `test/.nera-cache/` (was `.nera-cache/` at the repo root), and `sharp`, which `scripts/downscale-photos.js` uses, is a devDependency. The README has a Development section.
+
+### Removed
+
+-   `theme/assets/js/search.js`, the copy of plugin-search 2.4.0's script.
+-   The note on `fontawesome-cdn-link.pug` in `theme/views/partials/footer-extra.pug`: plugin-social-media-links 3.0.0 no longer ships that template.
+
 ## [1.0.1] - 2026-11-26
 
 ### Fixed
