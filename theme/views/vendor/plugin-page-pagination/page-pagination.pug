@@ -9,8 +9,8 @@
 - var paginationLabel = typeof t === 'function' ? t('Pagination') : 'Pagination'
 
 nav.page-pagination(aria-label=paginationLabel)
-  if pagePagination.previous
-    a.page-pagination__link.page-pagination__link--previous(href=pagePagination.previous.href) #{ pagePagination.previous.name }
+    if pagePagination.previous
+        a.page-pagination__link.page-pagination__link--previous(href=pagePagination.previous.href) #{ pagePagination.previous.name }
 
-  if pagePagination.next
-    a.page-pagination__link.page-pagination__link--next(href=pagePagination.next.href) #{ pagePagination.next.name }
+    if pagePagination.next
+        a.page-pagination__link.page-pagination__link--next(href=pagePagination.next.href) #{ pagePagination.next.name }

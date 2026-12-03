@@ -65,8 +65,8 @@ describe('package.json starter contract', () => {
         expect(pkg.dependencies['@nera-static/nera']).toBeUndefined()
     })
 
-    it('uses theme-umwege 1.1 (search) and every plugin at least at the theme\'s peer floor', () => {
-        expect(atLeast(dep('theme-umwege'), '1.1.0')).toBe(true)
+    it('uses theme-umwege 2 and every plugin at least at the theme\'s peer floor', () => {
+        expect(atLeast(dep('theme-umwege'), '2.0.0')).toBe(true)
         const theme = readJson('node_modules/@nera-static/theme-umwege/package.json')
         for (const [name, peer] of Object.entries(theme.peerDependencies)) {
             expect(pkg.dependencies[name], name).toBeDefined()
@@ -74,8 +74,8 @@ describe('package.json starter contract', () => {
         }
     })
 
-    it('uses plugin-search 2.4.0 (its search.js) and plugin-page-pagination 2.4.0 (its labelled <nav>)', () => {
-        expect(atLeast(dep('plugin-search'), '2.4.0')).toBe(true)
+    it('uses plugin-search 3 (its client in /_nera/) and plugin-page-pagination 2.4.0 (its labelled <nav>)', () => {
+        expect(atLeast(dep('plugin-search'), '3.0.0')).toBe(true)
         expect(atLeast(dep('plugin-page-pagination'), '2.4.0')).toBe(true)
     })
 

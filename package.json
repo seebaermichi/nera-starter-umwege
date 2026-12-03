@@ -49,18 +49,18 @@
         }
     },
     "dependencies": {
-        "@nera-static/plugin-canonical-links": "^2.2.4",
-        "@nera-static/plugin-feed": "^1.0.3",
-        "@nera-static/plugin-images": "^1.0.3",
-        "@nera-static/plugin-link-attributes": "^2.1.1",
-        "@nera-static/plugin-navigation": "^3.1.1",
-        "@nera-static/plugin-page-pagination": "^2.4.0",
-        "@nera-static/plugin-search": "^2.4.0",
-        "@nera-static/plugin-sitemap": "^1.1.1",
-        "@nera-static/plugin-social-media-links": "^2.3.1",
-        "@nera-static/plugin-structured-data": "^1.1.2",
-        "@nera-static/plugin-tags": "^3.4.1",
-        "@nera-static/theme-umwege": "^1.1.0"
+        "@nera-static/plugin-canonical-links": "^2.3.0",
+        "@nera-static/plugin-feed": "^1.1.0",
+        "@nera-static/plugin-images": "^1.1.0",
+        "@nera-static/plugin-link-attributes": "^3.0.0",
+        "@nera-static/plugin-navigation": "^3.2.0",
+        "@nera-static/plugin-page-pagination": "^2.5.0",
+        "@nera-static/plugin-search": "^3.0.0",
+        "@nera-static/plugin-sitemap": "^1.2.0",
+        "@nera-static/plugin-social-media-links": "^3.0.0",
+        "@nera-static/plugin-structured-data": "^2.0.0",
+        "@nera-static/plugin-tags": "^3.5.0",
+        "@nera-static/theme-umwege": "^2.0.0"
     },
     "devDependencies": {
         "@nera-static/nera": "^1.31.0",
@@ -72,17 +72,12 @@
         "vitest": "^5.0.3"
     },
     "nera-stan": {
-        "ignores": [
-            "theme/assets/js/search.js"
-        ],
         "variants": {
             ".github/workflows/test.yml": "image-cache",
             ".github/workflows/publish.yml": "image-cache"
         },
         "skip": {
-            "structure/starter-tree": "the theme's seams include plugin views from /vendor/<plugin>/, which core resolves only inside the site, so the starter ships them as published by each plugin (npx nera-<name>); the label, files and First steps parts are pinned by test/package.test.js",
-            "pug/indent": "temporary: the vendored views are byte copies of the installed plugins, republished from their new majors in the starter commit",
-            "pug/quotes": "temporary: the vendored views are byte copies of the installed plugins, republished from their new majors in the starter commit"
+            "structure/starter-tree": "the theme's seams include plugin views from /vendor/<plugin>/, which core resolves only inside the site, so the starter ships them as published by each plugin (npx nera-<name>); the label, files and First steps parts are pinned by test/package.test.js"
         }
     }
 }
