@@ -47,8 +47,8 @@ jobs:
             - name: Cache the image variants
               uses: actions/cache@v6
               with:
-                  path: .nera-cache
-                  key: nera-cache-${{ hashFiles('theme/assets/**', 'pages/**', 'config/images.yaml', 'package-lock.json') }}
+                  path: test/.nera-cache
+                  key: nera-cache-${{ hashFiles('theme/assets/images/**', 'pages/**', 'config/images.yaml', 'package-lock.json') }}
                   restore-keys: nera-cache-
 
             - name: Run tests

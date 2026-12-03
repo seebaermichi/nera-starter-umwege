@@ -1,12 +1,11 @@
-import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { parse } from 'yaml'
+import { describe, expect, it } from 'vitest'
 import { satisfiesFloor } from '@nera-static/plugin-utils/guard'
+import { loadYaml, parseYaml } from '@nera-static/test-utils'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const read = (file) => fs.readFileSync(path.join(root, file), 'utf-8')
+const ROOT = path.resolve(import.meta.dirname, '..')
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf-8')
 const readJson = (file) => JSON.parse(read(file))
 const pkg = readJson('package.json')
 
@@ -95,7 +94,7 @@ describe('package.json starter contract', () => {
         for (const file of EXTRA_FILES) expect(pkg.files).toContain(file)
         const folders = pkg.files.filter((entry) => !EXTRA_FILES.includes(entry) && !entry.startsWith('!'))
         for (const entry of folders) expect(STARTER_ENTRIES, entry).toContain(entry)
-        for (const entry of STARTER_ENTRIES.filter((e) => fs.existsSync(path.join(root, e)))) {
+        for (const entry of STARTER_ENTRIES.filter((e) => fs.existsSync(path.join(ROOT, e)))) {
             expect(pkg.files, entry).toContain(entry)
         }
     })
@@ -107,6 +106,12 @@ describe('package.json starter contract', () => {
     it('is published publicly from its own repo', () => {
         expect(pkg.publishConfig).toEqual({ access: 'public' })
         expect(pkg.repository.url).toBe('git+https://github.com/seebaermichi/nera-starter-umwege.git')
+    })
+
+    it('needs sharp only to downscale the photographs, as a devDependency at plugin-images\' range', () => {
+        expect(pkg.dependencies.sharp).toBeUndefined()
+        const images = readJson('node_modules/@nera-static/plugin-images/package.json')
+        expect(pkg.devDependencies.sharp).toBe(images.dependencies.sharp)
     })
 
     it('does not claim the Unsplash photographs as MIT', () => {
@@ -126,8 +131,8 @@ describe('README.md', () => {
     it('gives a German text for every key of translations.en, and only those', () => {
         const section = readme.split('## German texts for `--lang de`')[1]
         const block = section.match(/```yaml\n([\s\S]*?)```/)[1]
-        const de = parse(block).de
-        const en = parse(read('config/app.yaml')).translations.en
+        const { de } = parseYaml(block)
+        const { en } = loadYaml(path.join(ROOT, 'config/app.yaml')).translations
         expect(Object.keys(de)).toEqual(Object.keys(en))
         for (const [key, text] of Object.entries(de)) expect(text, key).not.toBe('')
     })

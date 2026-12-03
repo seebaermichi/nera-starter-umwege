@@ -1,12 +1,11 @@
-import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { describe, expect, it } from 'vitest'
 import sharp from 'sharp'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const imagesDir = path.join(root, 'theme/assets/images')
-const credits = fs.readFileSync(path.join(root, 'CREDITS.md'), 'utf-8')
+const ROOT = path.resolve(import.meta.dirname, '..')
+const imagesDir = path.join(ROOT, 'theme/assets/images')
+const credits = fs.readFileSync(path.join(ROOT, 'CREDITS.md'), 'utf-8')
 
 // The ten Unsplash originals of the theme-umwege fixture
 // (nera-theme-umwege/test/site/theme/assets/images/). No other picture may ship.
@@ -27,7 +26,7 @@ const FIXTURE_PHOTOS = [
 const LONG_EDGE = 2400
 
 // The originals, when the sibling theme repo is checked out (locally, not in CI).
-const fixtureDir = path.resolve(root, '../nera-theme-umwege/test/site/theme/assets/images')
+const fixtureDir = path.resolve(ROOT, '../nera-theme-umwege/test/site/theme/assets/images')
 const hasFixture = fs.existsSync(fixtureDir)
 
 const photos = fs.readdirSync(imagesDir).sort()
@@ -84,7 +83,7 @@ describe('CREDITS.md', () => {
 
 // `nera new` copies no CREDITS.md into a site, so the README carries the credits too (D8).
 describe('README.md', () => {
-    const readme = fs.readFileSync(path.join(root, 'README.md'), 'utf-8')
+    const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf-8')
 
     it('links each photograph\'s Unsplash page and names the Unsplash License', () => {
         for (const file of FIXTURE_PHOTOS) {

@@ -1,28 +1,28 @@
-import { describe, it, expect } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-import { parse } from 'yaml'
+import { describe, expect, it } from 'vitest'
+import { splitFrontmatter } from '@nera-static/plugin-utils/frontmatter'
 import { isPlainObject } from '@nera-static/plugin-utils/values'
+import { listFiles, loadYaml, parseYaml } from '@nera-static/test-utils'
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const pagesDir = path.join(root, 'pages')
-const source = fs.readFileSync(path.join(root, 'config', 'cms.yaml'), 'utf-8')
-const cms = parse(source)
+const ROOT = path.resolve(import.meta.dirname, '..')
+const pagesDir = path.join(ROOT, 'pages')
+const source = fs.readFileSync(path.join(ROOT, 'config', 'cms.yaml'), 'utf-8')
+const cms = parseYaml(source)
 
 // The six cases of nera-pro's FieldType enum (app/Enums/FieldType.php).
 const FIELD_TYPES = ['string', 'boolean', 'date', 'number', 'list', 'list_of_objects']
 
 // Where a layout key resolves: the starter's own views win over the theme's.
 const VIEW_ROOTS = [
-    path.join(root, 'theme', 'views'),
-    path.join(root, 'node_modules', '@nera-static', 'theme-umwege', 'views'),
+    path.join(ROOT, 'theme', 'views'),
+    path.join(ROOT, 'node_modules', '@nera-static', 'theme-umwege', 'views'),
 ]
 
 // A folder key is `folder:` plus the repo-relative directory, as nera-pro's
 // groupKeyOf writes it (`folder:pages/posts`).
 const FOLDER_PREFIX = 'folder:'
-const folderOfKey = (key) => path.join(root, key.slice(FOLDER_PREFIX.length))
+const folderOfKey = (key) => path.join(ROOT, key.slice(FOLDER_PREFIX.length))
 
 // The keys format v1 gives a field; anything else is a typo or a flow-mapping
 // value cut at an unquoted comma (`help: a, b` makes `b` a key).
@@ -36,23 +36,16 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 const isDirectory = (dir) => fs.existsSync(dir) && fs.statSync(dir).isDirectory()
 
-function markdownFiles(dir) {
-    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-        const file = path.join(dir, entry.name)
-        if (entry.isDirectory()) return markdownFiles(file)
-        return entry.name.endsWith('.md') ? [file] : []
-    })
+// A sample page's frontmatter as Nera Pro reads it: the YAML core schema,
+// so a date stays the string the page writes ({} without frontmatter).
+const proFields = (file) => {
+    const split = splitFrontmatter(fs.readFileSync(path.join(pagesDir, file), 'utf-8'))
+    return split ? parseYaml(split.yamlText) || {} : {}
 }
 
-// A sample page's frontmatter, parsed as Nera Pro reads it ({} without one).
-function frontmatterOf(file) {
-    const match = fs.readFileSync(file, 'utf-8').match(/^---\r?\n([\s\S]*?)\r?\n---/)
-    return match ? parse(match[1]) : {}
-}
-
-const samples = markdownFiles(pagesDir).map((file) => ({
-    name: path.relative(root, file),
-    front: frontmatterOf(file),
+const samples = listFiles(pagesDir, ['.md']).map((file) => ({
+    name: `pages/${file}`,
+    front: proFields(file),
 }))
 const posts = samples.filter(({ front }) => front.layout === 'pages/post.pug')
 
@@ -90,9 +83,9 @@ describe('config/cms.yaml', () => {
     it('lives in config/, which Nera never copies into public/', () => {
         // Only the assets folder reaches public/; the site keeps core's
         // default, theme/assets/, and no copy of the file sits there.
-        const app = parse(fs.readFileSync(path.join(root, 'config', 'app.yaml'), 'utf-8'))
+        const app = loadYaml(path.join(ROOT, 'config', 'app.yaml'))
         expect(app.folders?.assets).toBeUndefined()
-        const assets = fs.readdirSync(path.join(root, 'theme', 'assets'), { recursive: true })
+        const assets = fs.readdirSync(path.join(ROOT, 'theme', 'assets'), { recursive: true })
         expect(assets.some((file) => path.basename(file) === 'cms.yaml')).toBe(false)
     })
 
@@ -215,18 +208,18 @@ describe('config/cms.yaml', () => {
         for (const { name, front } of posts.filter(({ front }) => front.image !== undefined)) {
             const file = front.image.split('?')[0]
             expect(file.startsWith('/images/'), name).toBe(true)
-            expect(fs.existsSync(path.join(root, 'theme', 'assets', file)), name).toBe(true)
+            expect(fs.existsSync(path.join(ROOT, 'theme', 'assets', file)), name).toBe(true)
         }
     })
 
     it('gives the write-a-post sample every post field but author, its picture as comments', () => {
-        const file = path.join('pages', 'posts', 'write-a-post.md')
+        const file = 'pages/posts/write-a-post.md'
         const sample = posts.find(({ name }) => name === file)
         expect(sample).toBeDefined()
         const missing = Object.keys(postFields).filter((key) => !(key in sample.front))
         expect(missing).toEqual(['author', 'image', 'image_alt'])
         // The sample ships no picture, so it shows the two keys commented out.
-        const text = fs.readFileSync(path.join(root, file), 'utf-8')
+        const text = fs.readFileSync(path.join(ROOT, file), 'utf-8')
         expect(text).toMatch(/^# image: \/images\//m)
         expect(text).toMatch(/^# image_alt: /m)
     })

@@ -10,13 +10,12 @@
 // reproduces theme/assets/images/. The credits are in CREDITS.md.
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const LONG_EDGE = 2400
 const QUALITY = 82
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const root = path.resolve(import.meta.dirname, '..')
 const defaultSource = path.resolve(root, '../nera-theme-umwege/test/site/theme/assets/images')
 const target = path.join(root, 'theme/assets/images')
 
