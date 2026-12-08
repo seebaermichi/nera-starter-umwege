@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Writes the starter's sample photographs: the ten Unsplash originals of the
 // theme-umwege fixture, downscaled to a long edge of 2400 px (the largest width
-// in config/images.yaml), metadata stripped, same file names.
+// in config/images.yaml), metadata stripped, same file names. The image work is
+// downscalePhotos from @nera-static/test-utils/photos (mozjpeg, quality 82; a
+// portrait original ends up 1600 px wide, decision D10).
 //
 //   node scripts/downscale-photos.js [<source dir>]
 //
@@ -10,38 +12,27 @@
 // reproduces theme/assets/images/. The credits are in CREDITS.md.
 import fs from 'node:fs'
 import path from 'node:path'
-import sharp from 'sharp'
-
-const LONG_EDGE = 2400
-const QUALITY = 82
+import { downscalePhotos } from '@nera-static/test-utils/photos'
 
 const root = path.resolve(import.meta.dirname, '..')
 const defaultSource = path.resolve(root, '../nera-theme-umwege/test/site/theme/assets/images')
 const target = path.join(root, 'theme/assets/images')
 
 const source = path.resolve(process.argv[2] || defaultSource)
-const files = fs.readdirSync(source).filter((file) => file.endsWith('-unsplash.jpg')).sort()
+// Every JPEG in the source is copied, so the guard counts what downscalePhotos takes.
+const originals = fs.existsSync(source) ? fs.readdirSync(source).filter((file) => /\.jpe?g$/i.test(file)) : []
 
-if (files.length !== 10) {
-    console.error(`Expected the ten Unsplash originals in ${source}, found ${files.length}.`)
+if (originals.length !== 10 || !originals.every((file) => file.endsWith('-unsplash.jpg'))) {
+    console.error(`Expected the ten Unsplash originals in ${source}, found ${originals.length}.`)
     process.exit(1)
 }
 
-fs.mkdirSync(target, { recursive: true })
+const written = await downscalePhotos({ source, target, longEdge: 2400, quality: 82 })
 
 let total = 0
-for (const file of files) {
-    // mozjpeg: about a fifth smaller than libjpeg at the same quality setting.
-    // sharp writes no EXIF, XMP or ICC data unless asked to (withMetadata/keepExif).
-    // fit 'inside' with both edges at 2400 scales the longer edge to 2400; a portrait
-    // original therefore ends up 1600 px wide (decision D10).
-    const info = await sharp(path.join(source, file))
-        .rotate()
-        .resize(LONG_EDGE, LONG_EDGE, { fit: 'inside', withoutEnlargement: true })
-        .jpeg({ quality: QUALITY, mozjpeg: true })
-        .toFile(path.join(target, file))
-    total += info.size
-    console.log(`${file}  ${info.width}×${info.height}  ${(info.size / 1024).toFixed(0)} kB`)
+for (const { file, width, height, size } of written) {
+    total += size
+    console.log(`${file}  ${width}×${height}  ${(size / 1024).toFixed(0)} kB`)
 }
 
-console.log(`${files.length} files, ${(total / 1024 / 1024).toFixed(2)} MB in ${path.relative(root, target)}/`)
+console.log(`${written.length} files, ${(total / 1024 / 1024).toFixed(2)} MB in ${path.relative(root, target)}/`)
