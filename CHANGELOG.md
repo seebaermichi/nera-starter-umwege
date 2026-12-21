@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-21
+
+### Changed
+
+-   `config/cms.yaml` declares its format version: `version: 1` as its first key. Nera Pro reads it (1.42.0 and later); Nera ignores the file as before, and the built site is the same.
+
 ## [1.1.0] - 2026-12-03
 
 A new site gets `@nera-static/theme-umwege` 2 and the current majors of the plugins. It looks and reads the same as one from 1.0.1. A site made from an earlier version is not affected: a starter has no update path (to move such a site to the new majors, follow the Migration sections of theme-umwege 2.0.0 and of the plugins named below).

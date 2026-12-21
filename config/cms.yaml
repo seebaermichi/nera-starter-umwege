@@ -5,6 +5,9 @@
 # help text and a `type` where Nera Pro could guess wrong from the value
 # (string, boolean, date, number, list, list_of_objects). Delete it, and the
 # editor learns the fields from your pages instead.
+# Format version of this file, read by Nera Pro
+version: 1
+
 page_types:
     pages/post.pug:
         label: Blog post
