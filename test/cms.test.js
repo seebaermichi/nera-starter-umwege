@@ -1,83 +1,36 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { splitFrontmatter } from '@nera-static/plugin-utils/frontmatter'
-import { isPlainObject } from '@nera-static/plugin-utils/values'
-import { listFiles, loadYaml, parseYaml } from '@nera-static/test-utils'
+import { frontmatter, listFiles, loadYaml } from '@nera-static/test-utils'
+import { cmsSuite } from '@nera-static/test-utils/cms'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
+const CMS_FILE = path.join(ROOT, 'config/cms.yaml')
 const pagesDir = path.join(ROOT, 'pages')
-const source = fs.readFileSync(path.join(ROOT, 'config', 'cms.yaml'), 'utf-8')
-const cms = parseYaml(source)
 
-// The six cases of nera-pro's FieldType enum (app/Enums/FieldType.php).
-const FIELD_TYPES = ['string', 'boolean', 'date', 'number', 'list', 'list_of_objects']
+const POST_LAYOUT = 'pages/post.pug'
 
-// Where a layout key resolves: the starter's own views win over the theme's.
-const VIEW_ROOTS = [
-    path.join(ROOT, 'theme', 'views'),
-    path.join(ROOT, 'node_modules', '@nera-static', 'theme-umwege', 'views'),
-]
-
-// A folder key is `folder:` plus the repo-relative directory, as nera-pro's
-// groupKeyOf writes it (`folder:pages/posts`).
-const FOLDER_PREFIX = 'folder:'
-const folderOfKey = (key) => path.join(ROOT, key.slice(FOLDER_PREFIX.length))
-
-// The keys format v1 gives a field; anything else is a typo or a flow-mapping
-// value cut at an unquoted comma (`help: a, b` makes `b` a key).
-const FIELD_KEYS = ['label', 'help', 'type', 'entries']
-
-// `layout` picks the page type, so it is never a field of one.
-const NOT_A_FIELD = ['layout']
-
-// A frontmatter date as the yaml core schema reads it: a plain string.
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/
-
-const isDirectory = (dir) => fs.existsSync(dir) && fs.statSync(dir).isDirectory()
-
-// A sample page's frontmatter as Nera Pro reads it: the YAML core schema,
-// so a date stays the string the page writes ({} without frontmatter).
-const proFields = (file) => {
-    const split = splitFrontmatter(fs.readFileSync(path.join(pagesDir, file), 'utf-8'))
-    return split ? parseYaml(split.yamlText) || {} : {}
-}
+cmsSuite({
+    file: CMS_FILE,
+    pages: pagesDir,
+    // The starter's own views win over the theme's.
+    views: [
+        path.join(ROOT, 'theme/views'),
+        path.join(ROOT, 'node_modules/@nera-static/theme-umwege/views'),
+    ],
+    folders: { [POST_LAYOUT]: 'posts' },
+})
 
 const samples = listFiles(pagesDir, ['.md']).map((file) => ({
     name: `pages/${file}`,
-    front: proFields(file),
+    front: frontmatter(path.join(pagesDir, file)),
 }))
-const posts = samples.filter(({ front }) => front.layout === 'pages/post.pug')
+const posts = samples.filter(({ front }) => front.layout === POST_LAYOUT)
+const postFields = loadYaml(CMS_FILE).page_types[POST_LAYOUT].fields
 
-const pageTypes = Object.entries(cms.page_types)
-const fieldsOf = ([, pageType]) => Object.entries(pageType.fields)
-const postFields = cms.page_types['pages/post.pug'].fields
-
-// Whether a frontmatter value has the shape the field's type promises; a
-// field without a type is a string.
-const MATCHES_TYPE = {
-    string: (value) => typeof value === 'string',
-    boolean: (value) => typeof value === 'boolean',
-    date: (value) => typeof value === 'string' && ISO_DATE.test(value),
-    number: (value) => Number.isInteger(value),
-    list: (value) => Array.isArray(value) && value.every((item) => typeof item === 'string'),
-    list_of_objects: (value) => Array.isArray(value) && value.every(isPlainObject),
-}
-
-function expectLabelledField(where, field) {
-    expect(isPlainObject(field), where).toBe(true)
-    for (const key of Object.keys(field)) expect(FIELD_KEYS, `${where} key`).toContain(key)
-    expect(typeof field.label, `${where}.label`).toBe('string')
-    expect(field.label.trim(), `${where}.label`).not.toBe('')
-    if (field.help !== undefined) {
-        expect(typeof field.help, `${where}.help`).toBe('string')
-        expect(field.help.trim(), `${where}.help`).not.toBe('')
-    }
-}
-
-describe('config/cms.yaml', () => {
-    it('says that only Nera Pro reads it', () => {
-        expect(source.split('\n')[0]).toBe('# Read by Nera Pro only; Nera ignores this file.')
+describe('config/cms.yaml and the sample posts', () => {
+    it('finds a layout on every sample page, so none is typed by its folder', () => {
+        for (const { name, front } of samples) expect(front.layout, name).toBeTruthy()
     })
 
     it('lives in config/, which Nera never copies into public/', () => {
@@ -87,85 +40,6 @@ describe('config/cms.yaml', () => {
         expect(app.folders?.assets).toBeUndefined()
         const assets = fs.readdirSync(path.join(ROOT, 'theme', 'assets'), { recursive: true })
         expect(assets.some((file) => path.basename(file) === 'cms.yaml')).toBe(false)
-    })
-
-    it('declares format version 1 first', () => {
-        expect(Object.keys(cms)).toEqual(['version', 'page_types'])
-        expect(cms.version).toBe(1)
-    })
-
-    it('parses into a page_types map with fields for every page type', () => {
-        expect(pageTypes.length).toBeGreaterThan(0)
-        for (const [key, pageType] of pageTypes) {
-            expect(typeof pageType.label, `${key}.label`).toBe('string')
-            expect(pageType.label.trim(), `${key}.label`).not.toBe('')
-            expect(isPlainObject(pageType.fields), `${key}.fields`).toBe(true)
-            expect(Object.keys(pageType.fields).length, `${key}.fields`).toBeGreaterThan(0)
-        }
-    })
-
-    it('keys every page type by a layout or a folder that exists', () => {
-        for (const [key] of pageTypes) {
-            if (key.startsWith(FOLDER_PREFIX)) {
-                expect(isDirectory(folderOfKey(key)), key).toBe(true)
-            } else {
-                expect(VIEW_ROOTS.some((dir) => fs.existsSync(path.join(dir, key))), key).toBe(true)
-            }
-        }
-    })
-
-    it('has a page type for every layout a sample page uses', () => {
-        const layouts = new Set(samples.map(({ front }) => front.layout))
-        expect([...layouts].every(Boolean)).toBe(true)
-        expect([...layouts].sort()).toEqual(pageTypes.map(([key]) => key).sort())
-    })
-
-    it('puts new pages only into folders under pages/', () => {
-        for (const [key, pageType] of pageTypes) {
-            if (pageType.folder === undefined) continue
-            expect(typeof pageType.folder, `${key}.folder`).toBe('string')
-            expect(isDirectory(path.join(pagesDir, pageType.folder)), `${key}.folder`).toBe(true)
-        }
-        expect(cms.page_types['pages/post.pug'].folder).toBe('posts')
-    })
-
-    it('labels every field and uses only the six field types', () => {
-        for (const pageType of pageTypes) {
-            for (const [name, field] of fieldsOf(pageType)) {
-                const where = `${pageType[0]}.${name}`
-                expectLabelledField(where, field)
-                if (field.type !== undefined) expect(FIELD_TYPES, `${where}.type`).toContain(field.type)
-            }
-        }
-    })
-
-    it('gives every list_of_objects field its entries, and only those', () => {
-        for (const pageType of pageTypes) {
-            for (const [name, field] of fieldsOf(pageType)) {
-                const where = `${pageType[0]}.${name}`
-                if (field.type !== 'list_of_objects') {
-                    expect(field.entries, `${where}.entries`).toBeUndefined()
-                    continue
-                }
-                expect(isPlainObject(field.entries), `${where}.entries`).toBe(true)
-                expect(Object.keys(field.entries).length, `${where}.entries`).toBeGreaterThan(0)
-                for (const [entry, entryField] of Object.entries(field.entries)) {
-                    expectLabelledField(`${where}.entries.${entry}`, entryField)
-                }
-            }
-        }
-    })
-
-    it('has a field of the right type for every key a sample page writes', () => {
-        for (const { name, front } of samples) {
-            const { fields } = cms.page_types[front.layout]
-            for (const [key, value] of Object.entries(front)) {
-                if (NOT_A_FIELD.includes(key)) continue
-                const where = `${name}: ${key}`
-                expect(fields[key], where).toBeDefined()
-                expect(MATCHES_TYPE[fields[key].type || 'string'](value), where).toBe(true)
-            }
-        }
     })
 
     it('types the post fields the way the sample posts write them', () => {
