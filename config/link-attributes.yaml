@@ -4,3 +4,8 @@
 attributes:
   - target="_blank"
   - rel="noopener noreferrer"
+# Read out by screen readers at the end of every such link, in the page's
+# language. A language without an entry gets no hint.
+new_tab_hint:
+  en: "(opens in new tab)"
+  de: "(öffnet in neuem Tab)"

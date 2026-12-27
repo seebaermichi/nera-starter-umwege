@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-27
+
+### Added
+
+-   External links in page content say in words that they open in a new tab: `config/link-attributes.yaml` sets `new_tab_hint` for `en` and `de`. The text is hidden from view, read out by screen readers at the end of the link and in the page's language; a page in another language gets it once you add an entry. The footer's social media links are not covered: they keep the theme's arrow.
+
+### Changed
+
+-   `@nera-static/plugin-link-attributes` ^3.2.0 (was ^3.0.0), the first release with `new_tab_hint`.
+
 ## [1.1.1] - 2026-12-21
 
 ### Changed
