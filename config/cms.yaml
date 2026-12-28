@@ -33,7 +33,7 @@ page_types:
             location: { label: Location, help: "Where the trip went, e.g. Italy. Shown on the post, its card, its print and its archive row; add it to the tags too" }
             image: { label: Cover image, help: "Its path on the site: /images/photo.jpg for theme/assets/images/photo.jpg. Add ?ratio=4:3&focus=50,33 to crop it" }
             image_alt: { label: Cover image description, help: "Required when the post has a cover image: what the image shows, for readers who cannot see it" }
-            is_post: { label: Mark as article for search engines, type: boolean, help: "Keep it on: it gives the post a BlogPosting in its structured data" }
+            is_post: { label: Mark as article for search engines, type: boolean, default: true, help: "Keep it on: it gives the post a BlogPosting in its structured data" }
             slug: { label: Slug, help: The same in every translation of the post }
     pages/home.pug:
         label: Home page

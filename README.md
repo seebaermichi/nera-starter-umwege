@@ -68,8 +68,8 @@ every later build takes seconds.
   page content also say so to screen readers, `new_tab_hint` in
   `config/link-attributes.yaml`)
 - `config/cms.yaml`: the editing schema for Nera Pro (format `version: 1`;
-  labels, help texts and field types per page type, including a post's
-  `facts`, `location`, `series` and `series_part`); Nera ignores it
+  labels, help texts, field types and default values per page type, including a
+  post's `facts`, `location`, `series` and `series_part`); Nera ignores it
 - `theme/views/partials/`: the theme's seams, filled with the plugins' output
   (`head-extra` carries the canonical links and the structured data,
   `scripts-extra` loads `/_nera/search.js`, where plugin-search puts its

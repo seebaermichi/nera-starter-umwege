@@ -51,6 +51,11 @@ describe('config/cms.yaml and the sample posts', () => {
         expect(postFields.is_post.type).toBe('boolean')
     })
 
+    it('starts a new post as an article, and gives no other field a default', () => {
+        expect(postFields.is_post.default).toBe(true)
+        expect(Object.keys(postFields).filter((name) => 'default' in postFields[name])).toEqual(['is_post'])
+    })
+
     it('offers the shared blog contract fields, and no image_note: Umwege shows none', () => {
         for (const name of ['series', 'series_part', 'facts', 'location']) {
             expect(postFields[name], name).toBeDefined()
